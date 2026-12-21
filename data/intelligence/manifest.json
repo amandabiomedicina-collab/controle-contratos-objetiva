@@ -1,0 +1,24 @@
+{
+  "module": "Inteligência Contratual — Governança Administrativa",
+  "owner": "Objetiva Atacadista da Construção Ltda.",
+  "active_version": "2.1.0",
+  "updated_at": "2026-12-18",
+  "versions": [
+    {
+      "version": "2.1.0",
+      "released_at": "2026-12-18",
+      "label": "v2.1.0 — Diretrizes v2.0 + Modelo-Padrão Ouro (Ficha DCI)",
+      "system_prompt_file": "prompt_resumo_v2.0.md",
+      "reference_template_file": "modelo_padrao_ficha_v2.1.md",
+      "changelog": "Incorporação permanente e versionada do Modelo-Padrão Ouro de Ficha de Resumo Contratual (estrutura de 13 seções, tabelas gerenciais padronizadas, linha de Referência por seção e Observação Final de Governança Administrativa)."
+    },
+    {
+      "version": "2.0.0",
+      "released_at": "2026-12-17",
+      "label": "v2.0.0 — Diretrizes Base de Análise Contratual",
+      "system_prompt_file": "prompt_resumo_v2.0.md",
+      "reference_template_file": null,
+      "changelog": "Versão inicial com diretrizes obrigatórias de análise, 13 seções padronizadas, rastreabilidade de cláusula/página e expressões obrigatórias."
+    }
+  ]
+}

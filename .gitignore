@@ -1,0 +1,31 @@
+# ==================== SEGURANÇA & DADOS SENSÍVEIS (LGPD) ====================
+# Banco de dados local com CPFs, hashes de senha, sessões e contratos reais
+data/contratos.db
+data/contratos.db-wal
+data/contratos.db-shm
+data/contratos.db-journal
+*.db
+*.sqlite
+*.sqlite3
+
+# Documentos PDF anexados (contratos confidenciais e termos aditivos)
+data/uploads/
+
+# Backups locais e pacotes de migração gerados
+backups/
+pacote-migracao-*.zip
+*.zip
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+!.env.example
+
+# ==================== ARQUIVOS TEMPORÁRIOS / SISTEMA ====================
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

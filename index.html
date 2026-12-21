@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Objetiva Atacadista — Controle e Alerta de Contratos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='14' width='60' height='36' rx='18' fill='%230E2E9B'/%3E%3Ctext x='32' y='39' font-family='Arial,sans-serif' font-size='20' font-weight='800' fill='%23FFFFFF' text-anchor='middle'%3EOBJ%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('obj_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        if (localStorage.getItem('obj_sidebar_collapsed') === '1') {
+          document.documentElement.setAttribute('data-sidebar', 'collapsed');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css?v=20261221c">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="assets/app.js?v=20261221c" defer></script>
+</head>
+<body>
+  <!-- Tela de Login / Configuração Inicial -->
+  <section class="auth-screen is-visible" id="auth-screen" aria-label="Acesso ao sistema">
+    <div class="auth-bg-store" aria-hidden="true"></div>
+    <svg class="auth-bg-lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="objGlowLine1" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+          <stop offset="30%" stop-color="#38BDF8" stop-opacity="0.72"/>
+          <stop offset="70%" stop-color="#60A5FA" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#0E2E9B" stop-opacity="0.25"/>
+        </linearGradient>
+        <linearGradient id="objGlowLine2" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="#0E2E9B" stop-opacity="0"/>
+          <stop offset="35%" stop-color="#38BDF8" stop-opacity="0.55"/>
+          <stop offset="75%" stop-color="#00965E" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15"/>
+        </linearGradient>
+        <filter id="objLineBlur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="3.5" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <path d="M 520 560 C 740 420, 960 220, 1460 360" fill="none" stroke="url(#objGlowLine1)" stroke-width="2.4" filter="url(#objLineBlur)"/>
+      <path d="M 580 610 C 820 520, 1020 340, 1460 220" fill="none" stroke="url(#objGlowLine1)" stroke-width="1.8" opacity="0.85" filter="url(#objLineBlur)"/>
+      <path d="M 480 480 C 780 390, 980 540, 1460 490" fill="none" stroke="url(#objGlowLine2)" stroke-width="2" opacity="0.8"/>
+      <path d="M 640 700 C 880 560, 1120 620, 1460 560" fill="none" stroke="url(#objGlowLine1)" stroke-width="1.4" opacity="0.65"/>
+      <path d="M 600 320 C 860 260, 1080 440, 1460 300" fill="none" stroke="url(#objGlowLine2)" stroke-width="1.5" opacity="0.6"/>
+      <circle cx="980" cy="390" r="3.5" fill="#93C5FD" filter="url(#objLineBlur)"/>
+      <circle cx="1170" cy="318" r="4" fill="#38BDF8" filter="url(#objLineBlur)"/>
+      <circle cx="1095" cy="518" r="3" fill="#60A5FA" filter="url(#objLineBlur)"/>
+      <circle cx="1310" cy="480" r="3.5" fill="#93C5FD" filter="url(#objLineBlur)"/>
+    </svg>
+
+    <div class="auth-left-column">
+      <div class="auth-hero-copy">
+        <h1 class="auth-hero-title">Gestão Contratual</h1>
+        <p class="auth-hero-slogan">Informação centralizada. Gestão integrada. Decisões seguras.</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-logo">
+            <img src="assets/logo-objetiva.png" alt="Objetiva Atacadista da Construção" class="brand-logo-img auth-logo-img" width="1024" height="291">
+          </div>
+          <h2 class="auth-title" id="auth-title">Acesso ao Painel</h2>
+          <p class="auth-subtitle" id="auth-subtitle">Verificando autenticação…</p>
+        </div>
+
+      <!-- Formulário de Login (por CPF) -->
+      <form class="auth-form" id="login-form" style="display: none;" novalidate>
+        <div class="field-group">
+          <label class="label" for="login-cpf">CPF</label>
+          <input type="text" id="login-cpf" class="obj-input mono" inputmode="numeric" maxlength="14" autocomplete="username" required placeholder="000.000.000-00">
+        </div>
+        <div class="field-group">
+          <label class="label" for="login-password">Senha</label>
+          <input type="password" id="login-password" class="obj-input" autocomplete="current-password" required placeholder="Digite sua senha">
+        </div>
+        <div class="form-error" id="login-error" role="alert"></div>
+        <div class="auth-success" id="login-success" style="display: none;" role="status"></div>
+        <button type="submit" class="btn btn-primary" id="btn-login-submit">
+          <i data-lucide="log-in" width="16" height="16"></i>
+          <span>Entrar no Painel</span>
+        </button>
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" onclick="window.ObjApp.switchAuthMode('register')">Solicitar acesso</button>
+          <button type="button" class="auth-link-btn" onclick="window.ObjApp.switchAuthMode('forgot')">Esqueci minha senha</button>
+        </div>
+      </form>
+
+      <!-- Formulário de Solicitação de Acesso (aguarda aprovação do Admin) -->
+      <form class="auth-form" id="register-form" style="display: none;" novalidate>
+        <div class="auth-hint">
+          Preencha seus dados corporativos. Sua solicitação será enviada para o <strong>Administrador liberar o acesso</strong>.
+        </div>
+        <div class="field-group">
+          <label class="label" for="reg-name">Nome Completo *</label>
+          <input type="text" id="reg-name" class="obj-input" required placeholder="Ex.: Maria Silva">
+        </div>
+        <div class="field-group">
+          <label class="label" for="reg-cpf">CPF *</label>
+          <input type="text" id="reg-cpf" class="obj-input mono" inputmode="numeric" maxlength="14" required placeholder="000.000.000-00">
+        </div>
+        <div class="field-group">
+          <label class="label" for="reg-email">E-mail Corporativo (@objetivaatacadista.com.br) *</label>
+          <input type="email" id="reg-email" class="obj-input" required placeholder="nome@objetivaatacadista.com.br">
+        </div>
+        <div class="field-group">
+          <label class="label" for="reg-password">Criar Senha (mínimo 6 caracteres) *</label>
+          <input type="password" id="reg-password" class="obj-input" required placeholder="Crie sua senha">
+        </div>
+        <div class="field-group">
+          <label class="label" for="reg-password-confirm">Confirmar Senha *</label>
+          <input type="password" id="reg-password-confirm" class="obj-input" required placeholder="Repita a senha">
+        </div>
+        <div class="form-error" id="register-error" role="alert"></div>
+        <div class="auth-success" id="register-success" style="display: none;" role="status"></div>
+        <button type="submit" class="btn btn-excel" id="btn-register-submit">
+          <i data-lucide="user-plus" width="16" height="16"></i>
+          <span>Enviar Solicitação de Acesso</span>
+        </button>
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" onclick="window.ObjApp.switchAuthMode('login')">← Voltar para o login</button>
+        </div>
+      </form>
+
+      <!-- Formulário de Recuperação de Senha (E-mail @objetivaatacadista.com.br) -->
+      <div class="auth-form" id="forgot-panel" style="display: none;">
+        <form class="auth-form" id="forgot-form" novalidate>
+          <div class="auth-hint">
+            Informe seu <strong>CPF</strong> e seu e-mail <strong>@objetivaatacadista.com.br</strong> para receber o código de 6 dígitos (validade de 15 minutos).
+          </div>
+          <div class="field-group">
+            <label class="label" for="fg-cpf">CPF *</label>
+            <input type="text" id="fg-cpf" class="obj-input mono" inputmode="numeric" maxlength="14" required placeholder="000.000.000-00">
+          </div>
+          <div class="field-group">
+            <label class="label" for="fg-email">E-mail Corporativo (@objetivaatacadista.com.br) *</label>
+            <input type="email" id="fg-email" class="obj-input" required placeholder="nome@objetivaatacadista.com.br">
+          </div>
+          <div class="form-error" id="forgot-error" role="alert"></div>
+          <div class="auth-success" id="forgot-success" style="display: none;" role="status"></div>
+          <button type="submit" class="btn btn-primary" id="btn-forgot-submit">
+            <i data-lucide="mail" width="16" height="16"></i>
+            <span>Enviar Código no E-mail</span>
+          </button>
+        </form>
+
+        <form class="auth-form" id="reset-form" style="border-top: 1px solid var(--border-subtle); padding-top: 12px;" novalidate>
+          <span class="label">Já recebeu o código de 6 dígitos?</span>
+          <div class="field-group">
+            <label class="label" for="rs-code">Código de 6 dígitos *</label>
+            <input type="text" id="rs-code" class="obj-input mono" inputmode="numeric" maxlength="6" required placeholder="000000">
+          </div>
+          <div class="field-group">
+            <label class="label" for="rs-password">Nova Senha (mínimo 6 caracteres) *</label>
+            <input type="password" id="rs-password" class="obj-input" required placeholder="Digite a nova senha">
+          </div>
+          <div class="field-group">
+            <label class="label" for="rs-password-confirm">Confirmar Nova Senha *</label>
+            <input type="password" id="rs-password-confirm" class="obj-input" required placeholder="Repita a nova senha">
+          </div>
+          <div class="form-error" id="reset-error" role="alert"></div>
+          <button type="submit" class="btn btn-excel" id="btn-reset-submit">Redefinir Senha</button>
+        </form>
+
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" onclick="window.ObjApp.switchAuthMode('login')">← Voltar para o login</button>
+        </div>
+      </div>
+
+      <!-- Formulário de Primeiro Acesso (Criar Admin com CPF + E-mail Corporativo) -->
+      <form class="auth-form" id="setup-form" style="display: none;" novalidate>
+        <div class="auth-hint">
+          <strong>Primeiro acesso detectado:</strong> crie sua conta Administradora com seu <strong>CPF</strong> e e-mail <strong>@objetivaatacadista.com.br</strong>. Você poderá liberar os acessos da equipe dentro do painel.
+        </div>
+        <div class="field-group">
+          <label class="label" for="setup-name">Seu Nome (aparecerá no histórico de alterações) *</label>
+          <input type="text" id="setup-name" class="obj-input" required placeholder="Ex.: Amanda">
+        </div>
+        <div class="field-group">
+          <label class="label" for="setup-cpf">Seu CPF (usado para login) *</label>
+          <input type="text" id="setup-cpf" class="obj-input mono" inputmode="numeric" maxlength="14" required placeholder="000.000.000-00">
+        </div>
+        <div class="field-group">
+          <label class="label" for="setup-email">E-mail Corporativo (@objetivaatacadista.com.br) *</label>
+          <input type="email" id="setup-email" class="obj-input" required placeholder="amanda@objetivaatacadista.com.br">
+        </div>
+        <div class="field-group">
+          <label class="label" for="setup-password">Senha (mínimo 6 caracteres) *</label>
+          <input type="password" id="setup-password" class="obj-input" required placeholder="Crie uma senha forte">
+        </div>
+        <div class="field-group">
+          <label class="label" for="setup-password-confirm">Confirmar Senha *</label>
+          <input type="password" id="setup-password-confirm" class="obj-input" required placeholder="Repita a senha">
+        </div>
+        <div class="form-error" id="setup-error" role="alert"></div>
+        <button type="submit" class="btn btn-excel" id="btn-setup-submit">
+          <i data-lucide="shield-check" width="16" height="16"></i>
+          <span>Criar Conta Administradora e Entrar</span>
+        </button>
+      </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aplicação Principal (visível apenas após login) -->
+  <div class="app-shell" id="app-shell" style="display: none;">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="window.ObjApp.closeMobileSidebar()"></div>
+
+    <!-- Sidebar Esquerda Retrátil -->
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Menu lateral do sistema">
+      <div class="sidebar-top">
+        <span class="sidebar-brand-label">Menu do Painel</span>
+        <button type="button" class="sidebar-toggle-btn" id="btn-sidebar-toggle" onclick="window.ObjApp.toggleSidebar()" title="Recolher menu lateral" aria-label="Recolher ou expandir menu lateral" aria-expanded="true">
+          <i data-lucide="panel-left-close" width="17" height="17"></i>
+        </button>
+      </div>
+
+      <!-- Identificação do Usuário -->
+      <div class="sidebar-section">
+        <div class="sidebar-user-card" id="current-user-chip" title="Usuário conectado">
+          <span class="sidebar-user-avatar" aria-hidden="true">
+            <i data-lucide="user" width="16" height="16"></i>
+          </span>
+          <div class="sidebar-user-meta">
+            <span class="sidebar-user-name" id="current-user-name">—</span>
+            <span class="user-role-tag" id="current-user-role">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles Administrativos e do Sistema -->
+      <nav class="sidebar-nav" aria-label="Ações de gestão e sistema">
+        <span class="sidebar-section-title">Sistema</span>
+
+        <button type="button" class="sidebar-nav-btn" id="btn-manage-users" style="display: none;" onclick="window.ObjApp.openUsersModal(); window.ObjApp.closeMobileSidebar();" title="Usuários — Gerenciar equipe e liberar acessos">
+          <span class="sidebar-nav-icon"><i data-lucide="users" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Usuários</span>
+          <span class="pending-count-pill sidebar-pending-pill" id="pending-users-badge" style="display: none;">0</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" id="btn-ai-config" style="display: none;" onclick="window.ObjApp.openAiConfigModal(); window.ObjApp.closeMobileSidebar();" title="Configurar IA — Motor de Resumo Contratual">
+          <span class="sidebar-nav-icon"><i data-lucide="sparkles" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Configurar IA</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" onclick="window.ObjApp.openGlobalHistoryModal(); window.ObjApp.closeMobileSidebar();" title="Registro de Alterações">
+          <span class="sidebar-nav-icon"><i data-lucide="history" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Registro de Alterações</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" onclick="window.ObjApp.refreshNow()" title="Atualizar dados da base agora">
+          <span class="sidebar-nav-icon"><i data-lucide="refresh-cw" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Atualizar</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" id="btn-theme-toggle" onclick="window.ObjApp.toggleTheme()" title="Alternar entre modo claro e modo escuro">
+          <span class="sidebar-nav-icon"><i data-lucide="moon" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Modo Escuro</span>
+        </button>
+      </nav>
+
+      <!-- Status de Sincronização da Base -->
+      <div class="sidebar-sync-section" id="sidebar-sync-box" title="Status da sincronização da base">
+        <span class="sidebar-section-title">Base de Dados</span>
+        <div class="sidebar-sync-card">
+          <span class="sync-pill is-syncing" id="sync-pill">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span class="sidebar-sync-text" id="sync-text">Conectando…</span>
+          </span>
+          <span id="last-updated-label" class="sidebar-last-updated mono">Última alteração na base: —</span>
+        </div>
+      </div>
+
+      <!-- Rodapé da Sidebar: Conta & Saída -->
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-nav-btn" onclick="window.ObjApp.openPasswordModal(); window.ObjApp.closeMobileSidebar();" title="Alterar sua senha">
+          <span class="sidebar-nav-icon"><i data-lucide="key-round" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Senha</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn is-logout" onclick="window.ObjApp.logout()" title="Sair do painel">
+          <span class="sidebar-nav-icon"><i data-lucide="log-out" width="17" height="17"></i></span>
+          <span class="sidebar-nav-label">Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-content-wrap">
+      <main class="page-grid" id="app-main">
+        <!-- Cabeçalho Oficial Objetiva Atacadista -->
+        <header class="page-header">
+          <div class="brand-row">
+            <div class="brand-logo" aria-label="Objetiva Atacadista da Construção">
+              <img src="assets/logo-objetiva.png" alt="Objetiva Atacadista da Construção" class="brand-logo-img header-logo-img" width="1024" height="291">
+            </div>
+            <div class="header-divider" aria-hidden="true"></div>
+            <div>
+              <span class="label">Gestão Contratual · Base Persistente Protegida</span>
+              <h1 class="page-title">Controle e <span>Alerta de Contratos</span></h1>
+              <p class="page-subtitle">
+                Painel vivo com projeção automática em dias corridos: <strong>Limite de Denúncia</strong>
+                (<code>Término − Prazo Denúncia</code>) e <strong>Avaliar Continuidade</strong> (<strong>30 dias antes do Limite de Denúncia</strong>).
+              </p>
+            </div>
+          </div>
+        </header>
+
+    <!-- Aviso de conexão com API -->
+    <div class="env-warning" id="env-warning" role="alert">
+      <strong>Atenção:</strong> não foi possível conectar à API de banco de dados (<code>api/contracts.php</code>).
+      Se você está rodando no seu computador, abra o painel executando o arquivo <strong><code>iniciar-local.bat</code></strong>. Na Hostinger, verifique se o PHP está ativo na pasta publicada.
+    </div>
+
+    <!-- KPI Cards -->
+    <section aria-label="Resumo da carteira de contratos">
+      <div class="kpi-grid kpi-grid-6">
+        <button type="button" class="kpi-tile is-active-all" id="kpi-btn-all" onclick="window.ObjApp.setAlertFilter('all')">
+          <div class="kpi-top">
+            <span class="label">Carteira Ativa</span>
+            <span class="kpi-dot dot-primary" aria-hidden="true"></span>
+          </div>
+          <div class="kpi-value" id="kpi-total-count">0</div>
+          <div class="kpi-sub" id="kpi-total-spend">Calculando valores…</div>
+        </button>
+
+        <button type="button" class="kpi-tile" id="kpi-btn-vencido" onclick="window.ObjApp.setAlertFilter('vencido')">
+          <div class="kpi-top">
+            <span class="label">Vencidos</span>
+            <span class="kpi-dot dot-error" aria-hidden="true"></span>
+          </div>
+          <div class="kpi-value" id="kpi-vencido-count">0</div>
+          <div class="kpi-sub">Ativos com término vencido</div>
+        </button>
+
+        <button type="button" class="kpi-tile" id="kpi-btn-alerta" onclick="window.ObjApp.setAlertFilter('em-alerta')">
+          <div class="kpi-top">
+            <span class="label">Avaliar Agora (Alerta)</span>
+            <span class="kpi-dot dot-warning" aria-hidden="true"></span>
+          </div>
+          <div class="kpi-value" id="kpi-alerta-count">0</div>
+          <div class="kpi-sub">≤ 30d do limite de denúncia</div>
+        </button>
+
+        <button type="button" class="kpi-tile" id="kpi-btn-proximo" onclick="window.ObjApp.setAlertFilter('proximo-alerta')">
+          <div class="kpi-top">
+            <span class="label">Avaliação Próxima</span>
+            <span class="kpi-dot dot-primary" aria-hidden="true"></span>
+          </div>
+          <div class="kpi-value" id="kpi-proximo-count">0</div>
+          <div class="kpi-sub">Entram em alerta nos próx. 30d</div>
+        </button>
+
+        <button type="button" class="kpi-tile" id="kpi-btn-indet" onclick="window.ObjApp.setAlertFilter('indeterminado')">
+          <div class="kpi-top">
+            <span class="label">Indeterminados</span>
+            <span class="kpi-dot dot-indet" aria-hidden="true"></span>
+          </div>
+          <div class="kpi-value" id="kpi-indet-count">0</div>
+          <div class="kpi-sub">Ativos sem data final fixa</div>
+        </button>
+
+        <button type="button" class="kpi-tile" id="kpi-btn-inativo" onclick="window.ObjApp.setAlertFilter('inativo')">
+          <div class="kpi-top">
+            <span class="label">Inativos / Finalizados</span>
+            <span class="kpi-dot dot-inactive" aria-hidden="true"></span>
+          </div>
+          <div class="kpi-value" id="kpi-inativo-count">0</div>
+          <div class="kpi-sub" id="kpi-inativo-sub">Contratos encerrados no histórico</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel de Governança Documental & Risco (Retrátil abaixo dos KPIs) -->
+    <section class="panel gov-collapsible-panel" id="gov-section" aria-label="Painel de Governança Documental e Risco">
+      <div class="gov-collapsible-head">
+        <div class="gov-collapsible-title-wrap">
+          <div>
+            <h2 class="panel-title">Painel de Governança Documental &amp; Risco</h2>
+            <span class="label">Cobertura de PDFs, resumos v2.0, prazos sensíveis de denúncia e regularidade cadastral</span>
+          </div>
+          <div class="gov-collapsed-summary" id="gov-collapsed-summary"></div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-gov" onclick="window.ObjApp.toggleGovPanel()" aria-expanded="true" aria-controls="chart-governance-panel" title="Recolher ou expandir o Painel de Governança">
+          <i data-lucide="chevron-up" width="14" height="14"></i>
+          <span>Recolher</span>
+        </button>
+      </div>
+      <div class="gov-grid" id="chart-governance-panel"></div>
+    </section>
+
+    <!-- Barra de Simulação, Ações, Filtros Retráteis e Alternador de Ambientes -->
+    <section class="filter-panel" aria-label="Simulação de data, filtros e parâmetros">
+      <div class="filter-sim-row">
+        <div class="ref-date-box">
+          <div class="field-group">
+            <label class="label" for="ref-date-input">Data de referência (simulação)</label>
+            <input type="date" id="ref-date-input" class="obj-input mono" onchange="window.ObjApp.onRefDateChange()">
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="window.ObjApp.resetRefDate()">
+            <span id="btn-today-label">Hoje</span>
+          </button>
+        </div>
+
+        <div class="filter-sim-actions">
+          <button type="button" class="btn btn-primary" onclick="window.ObjApp.openNewModal()">
+            <i data-lucide="plus" width="16" height="16"></i>
+            <span>Novo Contrato</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-toggle-filters" onclick="window.ObjApp.toggleFiltersDrawer()" aria-expanded="false" aria-controls="filters-modal" title="Abrir filtros e parâmetros (Grade, Fichas e Gráficos)">
+            <i data-lucide="sliders-horizontal" width="15" height="15"></i>
+            <span>Filtros e Parâmetros</span>
+            <span class="filters-count-pill" id="active-filters-badge" style="display: none;">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-footer">
+        <div class="results-summary" id="results-summary">
+          Carregando contratos…
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-secondary is-selected-view" id="view-btn-table" onclick="window.ObjApp.setViewMode('table')">
+            <i data-lucide="table-2" width="15" height="15"></i>
+            <span>Grade Completa</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="view-btn-cards" onclick="window.ObjApp.setViewMode('cards')">
+            <i data-lucide="layout-grid" width="15" height="15"></i>
+            <span>Fichas Completas</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="view-btn-charts" onclick="window.ObjApp.setViewMode('charts')">
+            <i data-lucide="bar-chart-3" width="15" height="15"></i>
+            <span>Gráficos</span>
+          </button>
+          <button type="button" class="btn btn-excel" onclick="window.ObjApp.exportFilteredExcel()">
+            <i data-lucide="file-spreadsheet" width="16" height="16"></i>
+            <span>Exportar Excel (.xlsx)</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="window.ObjApp.exportFilteredCsv()">
+            <i data-lucide="download" width="15" height="15"></i>
+            <span>CSV</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Faixa de Notificação de Prioridade -->
+    <div class="notice-strip has-urgent" id="urgent-notice" role="status">
+      <div class="notice-left">
+        <i data-lucide="alert-triangle" width="18" height="18" aria-hidden="true"></i>
+        <span id="urgent-notice-text">Analisando prazos de tratativa…</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.setAlertFilter('em-alerta')">
+        <span>Filtrar para avaliar agora</span>
+      </button>
+    </div>
+
+    <!-- Painel de Detalhe + PDF + Histórico do Contrato -->
+    <aside class="detail-panel" id="detail-panel" aria-label="Detalhes do contrato selecionado">
+      <div class="panel-head">
+        <div>
+          <span class="label">Inspeção Completa do Contrato</span>
+          <h2 class="panel-title" id="detail-title">—</h2>
+        </div>
+        <div class="detail-header-actions" id="detail-actions"></div>
+      </div>
+      <div class="detail-grid" id="detail-grid"></div>
+      <div class="detail-history">
+        <span class="label">Histórico de Alterações (Quem Alterou + Data/Hora)</span>
+        <ul class="history-list" id="detail-history-list"></ul>
+      </div>
+    </aside>
+
+    <!-- Skeleton de carregamento inicial -->
+    <div class="skeleton-box" id="loading-skeleton" aria-hidden="true">
+      <div class="skeleton-line" style="width: 35%;"></div>
+      <div class="skeleton-line" style="width: 100%;"></div>
+      <div class="skeleton-line" style="width: 96%;"></div>
+      <div class="skeleton-line" style="width: 92%;"></div>
+      <div class="skeleton-line" style="width: 88%;"></div>
+    </div>
+
+    <!-- Grade Completa (Sem cortes de texto) -->
+    <section class="table-section" aria-label="Listagem de contratos">
+      <div class="table-viewport" id="table-viewport" style="display: none;">
+        <table class="contracts-table" id="contracts-table">
+          <thead>
+            <tr>
+              <th>
+                <button type="button" class="sort-btn" onclick="window.ObjApp.sortBy('alertRank')">
+                  <span>Situação Alerta</span>
+                  <span class="sort-indicator" id="sort-alertRank"></span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sort-btn" onclick="window.ObjApp.sortBy('status')">
+                  <span>Status</span>
+                  <span class="sort-indicator" id="sort-status"></span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sort-btn" onclick="window.ObjApp.sortBy('fornecedor')">
+                  <span>Fornecedor</span>
+                  <span class="sort-indicator" id="sort-fornecedor"></span>
+                </button>
+              </th>
+              <th>Objeto do Contrato</th>
+              <th>
+                <button type="button" class="sort-btn" onclick="window.ObjApp.sortBy('centroCusto')">
+                  <span>Centro de Custo</span>
+                  <span class="sort-indicator" id="sort-centroCusto"></span>
+                </button>
+              </th>
+              <th>Plano Financeiro</th>
+              <th class="col-num">
+                <button type="button" class="sort-btn" onclick="window.ObjApp.sortBy('mensal')">
+                  <span>Mensal</span>
+                  <span class="sort-indicator" id="sort-mensal"></span>
+                </button>
+              </th>
+              <th class="col-num">
+                <button type="button" class="sort-btn" onclick="window.ObjApp.sortBy('anual')">
+                  <span>Anual</span>
+                  <span class="sort-indicator" id="sort-anual"></span>
+                </button>
+              </th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="contracts-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="cards-grid" id="cards-grid" style="display: none;"></div>
+
+      <!-- Visão Gráficos (alternável com Grade Completa e Fichas) -->
+      <div class="charts-view" id="charts-view" style="display: none;" aria-label="Painel visual de gráficos contratuais">
+        <div class="charts-toolbar">
+          <div class="charts-toolbar-info" id="charts-toolbar-info">Visão analítica consolidada da carteira</div>
+          <div class="charts-toolbar-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.ObjApp.setViewMode('table')">
+              <i data-lucide="table-2" width="14" height="14"></i>
+              <span>Ver contratos na Grade</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel chart-card chart-card-full">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Despesa Mensal por Plano Financeiro</h2>
+                <span class="label">Agrupamento por categoria contábil (ativos filtrados) · Clique em um plano para filtrar</span>
+              </div>
+              <span class="mono sub-meta" id="chart-plano-total" style="margin:0;">—</span>
+            </div>
+            <div class="bar-list bar-list-scroll-top10" id="chart-plano-bars"></div>
+            <div class="plano-scroll-hint" id="chart-plano-hint" style="display: none;"></div>
+            <div class="expense-mix-box" id="chart-expense-mix"></div>
+          </div>
+
+          <div class="panel chart-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Distribuição por Situação de Alerta</h2>
+                <span class="label">Carteira filtrada · Clique para filtrar</span>
+              </div>
+            </div>
+            <div class="donut-layout" id="chart-status-donut"></div>
+          </div>
+
+          <div class="panel chart-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Contratos por Centro de Custo</h2>
+                <span class="label">Total de contratos por setor · Clique para filtrar</span>
+              </div>
+            </div>
+            <div class="bar-list" id="cc-bars"></div>
+          </div>
+
+          <div class="panel chart-card chart-card-full">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Radar para Avaliar Continuidade (-30d sobre Denúncia)</h2>
+                <span class="label" id="radar-subtitle">Mapa de calor por Setor × Faixa de Prazo · Clique em qualquer célula para filtrar</span>
+              </div>
+              <div class="radar-mode-switch" role="group" aria-label="Formato do Radar">
+                <button type="button" class="btn btn-secondary btn-sm is-selected-view" id="radar-btn-heatmap" onclick="window.ObjApp.setRadarMode('heatmap')">
+                  <i data-lucide="grid-3x3" width="13" height="13"></i>
+                  <span>Mapa de Calor</span>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="radar-btn-bars" onclick="window.ObjApp.setRadarMode('bars')">
+                  <i data-lucide="align-left" width="13" height="13"></i>
+                  <span>Barras</span>
+                </button>
+              </div>
+            </div>
+            <div class="heatmap-wrap" id="timeline-heatmap"></div>
+            <div class="bar-list" id="timeline-bars" style="display: none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Paginação (20 por página) -->
+      <nav class="pagination-bar" id="pagination-bar" aria-label="Paginação dos contratos" style="display: none;">
+        <div class="pagination-info" id="pagination-info">—</div>
+        <div class="pagination-controls" id="pagination-controls"></div>
+      </nav>
+
+      <div class="empty-state" id="empty-state">
+        <span class="label">Nenhum resultado encontrado</span>
+        <p style="margin: 0;">Os filtros atuais não correspondem a nenhum contrato da Objetiva Atacadista.</p>
+        <button type="button" class="btn btn-primary" onclick="window.ObjApp.clearAllFilters()">
+          <span>Restaurar todos os contratos</span>
+        </button>
+      </div>
+    </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Central Largo de Filtros e Parâmetros (Pílulas Clicáveis — Grade, Fichas e Gráficos) -->
+  <div class="modal-backdrop" id="filters-modal" role="dialog" aria-modal="true" aria-labelledby="filters-modal-title">
+    <div class="modal-dialog modal-dialog-filters">
+      <div class="modal-header">
+        <div>
+          <span class="label">Grade Completa · Fichas Completas · Gráficos</span>
+          <h2 class="modal-title" id="filters-modal-title">Filtros e Parâmetros</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closeFiltersDrawer()">Fechar</button>
+      </div>
+
+      <div class="filters-modal-body">
+        <div class="field-group">
+          <label class="label" for="search-input">Pesquisa Livre (Fornecedor, Código, CNPJ/CPF, Objeto, Plano ou Observações)</label>
+          <div class="search-wrapper">
+            <span class="search-icon" aria-hidden="true"><i data-lucide="search" width="16" height="16"></i></span>
+            <input type="text" id="search-input" class="obj-input" placeholder="Ex.: Tripar, Aluguel, 37151, Software…" oninput="window.ObjApp.onSearchInput()">
+          </div>
+        </div>
+
+        <section class="filter-pill-section">
+          <div class="filter-pill-section-head">
+            <span class="filter-pill-section-title">
+              Situação da Avaliação
+              <span class="multi-filter-count" id="count-filter-alert" style="display:none;">0</span>
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm filter-clear-link" onclick="window.ObjApp.clearFilterGroup('alert')">Limpar</button>
+          </div>
+          <div class="filter-pills-wrap" id="filter-alert-list"></div>
+        </section>
+
+        <section class="filter-pill-section">
+          <div class="filter-pill-section-head">
+            <span class="filter-pill-section-title">
+              Status do Contrato
+              <span class="multi-filter-count" id="count-filter-status" style="display:none;">0</span>
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm filter-clear-link" onclick="window.ObjApp.clearFilterGroup('status')">Limpar</button>
+          </div>
+          <div class="filter-pills-wrap" id="filter-status-list"></div>
+        </section>
+
+        <section class="filter-pill-section">
+          <div class="filter-pill-section-head">
+            <span class="filter-pill-section-title">
+              Centro de Custo
+              <span class="multi-filter-count" id="count-filter-cc" style="display:none;">0</span>
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm filter-clear-link" onclick="window.ObjApp.clearFilterGroup('cc')">Limpar</button>
+          </div>
+          <div class="filter-pills-wrap" id="filter-cc-list"></div>
+        </section>
+
+        <section class="filter-pill-section">
+          <div class="filter-pill-section-head">
+            <span class="filter-pill-section-title">
+              Tipo de Despesa
+              <span class="multi-filter-count" id="count-filter-tipo" style="display:none;">0</span>
+            </span>
+            <button type="button" class="btn btn-ghost btn-sm filter-clear-link" onclick="window.ObjApp.clearFilterGroup('tipo')">Limpar</button>
+          </div>
+          <div class="filter-pills-wrap" id="filter-tipo-list"></div>
+        </section>
+
+        <section class="filter-pill-section">
+          <div class="filter-pill-section-head">
+            <span class="filter-pill-section-title">
+              Plano Financeiro
+              <span class="multi-filter-count" id="count-filter-plano" style="display:none;">0</span>
+            </span>
+            <div class="filter-pill-head-tools">
+              <input type="text" id="plano-quick-search" class="obj-input filter-mini-search" placeholder="Buscar plano…" oninput="window.ObjApp.onPlanoQuickSearch()">
+              <button type="button" class="btn btn-ghost btn-sm filter-clear-link" onclick="window.ObjApp.clearFilterGroup('plano')">Limpar</button>
+            </div>
+          </div>
+          <div class="filter-pills-wrap" id="filter-plano-list"></div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="window.ObjApp.clearAllFilters()">
+          <span>Limpar todos os filtros</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-apply-filters-count" onclick="window.ObjApp.closeFiltersDrawer()">
+          <span>Ver contratos filtrados</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Cadastro / Edição de Contrato -->
+  <div class="modal-backdrop" id="contract-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="label">Gestão de Contratos · Objetiva Atacadista</span>
+          <h2 class="modal-title" id="modal-title">Novo Contrato</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closeModal()">Fechar</button>
+      </div>
+
+      <form id="contract-form" novalidate>
+        <div class="modal-body">
+          <div class="field-group form-span-2">
+            <label class="label" for="f-fornecedor">Fornecedor *</label>
+            <input type="text" id="f-fornecedor" class="obj-input" required placeholder="Razão social ou nome do fornecedor">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-cod">Código</label>
+            <input type="text" id="f-cod" class="obj-input mono" placeholder="Ex.: 37151 ou --">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-cnpj">CNPJ / CPF</label>
+            <input type="text" id="f-cnpj" class="obj-input mono" placeholder="00.000.000/0001-00">
+          </div>
+
+          <div class="field-group form-span-2">
+            <label class="label" for="f-objeto">Objeto do Contrato *</label>
+            <textarea id="f-objeto" class="obj-textarea" required placeholder="Descrição completa do objeto, apólice, matrícula ou serviço contratado"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-cc">Centro de Custo *</label>
+            <input type="text" id="f-cc" class="obj-input" list="dl-cc" required placeholder="Ex.: ADMINISTRATIVO, GENTE & GESTÃO">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-status">Status do Contrato</label>
+            <input type="text" id="f-status" class="obj-input" list="dl-status" placeholder="Ex.: ATIVO">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-tipo">Tipo de Despesa</label>
+            <input type="text" id="f-tipo" class="obj-input" list="dl-tipo" placeholder="FIXA, VARIÁVEL ou SEM CUSTO">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-plano">Plano Financeiro</label>
+            <input type="text" id="f-plano" class="obj-input" list="dl-plano" placeholder="Ex.: DESPESA DE SOFTWARE">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-mensal">Valor Mensal (R$)</label>
+            <input type="number" id="f-mensal" class="obj-input mono" step="0.01" min="0" placeholder="0.00">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-anual">Valor Anual (R$) — deixe vazio se incluso em apólice</label>
+            <div class="inline-input-row">
+              <input type="number" id="f-anual" class="obj-input mono" step="0.01" min="0" placeholder="Opcional">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.ObjApp.calcAnnualFromMonthly()" title="Multiplicar valor mensal por 12">×12</button>
+            </div>
+          </div>
+
+          <div class="field-group form-span-2">
+            <label class="label" for="f-anual-obs">Observação do Valor Anual (opcional)</label>
+            <input type="text" id="f-anual-obs" class="obj-input" placeholder="Ex.: Incluso na apólice frota, Não informado">
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-inicio-date">Data Início</label>
+            <input type="date" id="f-inicio-date" class="obj-input mono">
+            <input type="text" id="f-inicio-text" class="obj-input" style="display: none;" placeholder="Ex.: SEM CONTRATO, INDETERMINADO, Não informado">
+            <label class="checkbox-row">
+              <input type="checkbox" id="f-inicio-no-date">
+              <span>Sem data fixa (ex.: Sem contrato / Indeterminado)</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-termino-date">Data Término</label>
+            <input type="date" id="f-termino-date" class="obj-input mono">
+            <label class="checkbox-row">
+              <input type="checkbox" id="f-indet">
+              <span>Vigência Indeterminada (sem data de término)</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="f-denuncia">Prazo de Denúncia</label>
+            <input type="text" id="f-denuncia" class="obj-input mono" list="dl-denuncia" placeholder="Ex.: 30 DIAS, 60 DIAS, 90 DIAS, -">
+          </div>
+
+          <div class="field-group">
+            <span class="label">Prévia Automática (Denúncia + 30d em dias corridos)</span>
+            <div class="alert-preview-box" id="form-alert-preview">—</div>
+          </div>
+
+          <!-- Upload de Múltiplos PDFs (Original + Aditivos) -->
+          <div class="field-group form-span-2">
+            <label class="label" for="f-pdf-file">Anexos em PDF do Contrato — Original, Aditivos e Anexos (máx. 20 MB cada)</label>
+            <div class="pdf-upload-box">
+              <div class="pdf-files-stack" id="f-pdf-list" style="display: none;"></div>
+              <div class="inline-input-row" style="flex-wrap: wrap;">
+                <select id="f-pdf-doc-type" class="obj-select" style="max-width: 220px;">
+                  <option value="Contrato Original">Contrato Original</option>
+                  <option value="Termo Aditivo">Termo Aditivo</option>
+                  <option value="Proposta / Anexo">Proposta / Anexo</option>
+                  <option value="Outro Instrumento">Outro Instrumento</option>
+                </select>
+                <input type="file" id="f-pdf-file" class="obj-input" accept="application/pdf,.pdf" multiple style="padding: 6px; flex: 1;">
+              </div>
+              <span class="sub-meta" style="margin: 0;">Você pode anexar <strong>um ou vários PDFs</strong> (contrato original + aditivos). Todos ficam disponíveis para consulta/download e são lidos em conjunto pelo <strong>Resumo Contratual (v2.0)</strong>.</span>
+            </div>
+          </div>
+
+          <div class="field-group form-span-2">
+            <label class="label" for="f-observacoes">Observações do Contrato</label>
+            <textarea id="f-observacoes" class="obj-textarea" placeholder="Anotações gerais, tratativas de renovação, aditivos, contatos ou pendências…"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="form-error" id="form-error" role="alert"></div>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn btn-secondary" onclick="window.ObjApp.closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-contract">Salvar Contrato</button>
+          </div>
+        </div>
+      </form>
+
+      <datalist id="dl-cc"></datalist>
+      <datalist id="dl-status"></datalist>
+      <datalist id="dl-tipo"></datalist>
+      <datalist id="dl-plano"></datalist>
+      <datalist id="dl-denuncia">
+        <option value="30 DIAS"></option>
+        <option value="60 DIAS"></option>
+        <option value="90 DIAS"></option>
+        <option value="-"></option>
+      </datalist>
+    </div>
+  </div>
+
+  <!-- Modal do Registro Geral de Alterações -->
+  <div class="modal-backdrop" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="label">Auditoria Completa · Quem Alterou + Data/Hora</span>
+          <h2 class="modal-title" id="history-modal-title">Registro de Alterações da Carteira</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closeGlobalHistoryModal()">Fechar</button>
+      </div>
+      <div class="history-modal-body">
+        <p class="history-modal-intro">
+          Todas as criações, edições, exclusões e anexos de PDF ficam gravados na tabela <code>contract_history</code> (em <code>data/contratos.db</code>) com <strong>usuário responsável</strong>, data, hora e comparativo <strong>De → Para</strong>.
+        </p>
+        <ul class="history-list history-list-lg" id="global-history-list"></ul>
+      </div>
+      <div class="modal-footer">
+        <span class="sub-meta" id="global-history-count" style="margin: 0;">Carregando registros…</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.ObjApp.closeGlobalHistoryModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Gestão de Usuários (Admin) -->
+  <div class="modal-backdrop" id="users-modal" role="dialog" aria-modal="true" aria-labelledby="users-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="label">Controle de Acesso · Somente Administradores</span>
+          <h2 class="modal-title" id="users-modal-title">Usuários do Painel</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closeUsersModal()">Fechar</button>
+      </div>
+      <div class="users-section-grid">
+        <div class="pending-users-box" id="pending-users-box" style="display: none;">
+          <span class="label" style="color: var(--status-warning-ink);">Solicitações Pendentes de Liberação</span>
+          <div class="users-list" id="pending-users-list" style="margin-top: 2px;"></div>
+        </div>
+
+        <form id="create-user-form" class="users-form-grid" novalidate>
+          <div class="form-span-2">
+            <span class="label">Cadastrar Colaborador Já Liberado</span>
+          </div>
+          <div class="field-group">
+            <label class="label" for="u-name">Nome Completo *</label>
+            <input type="text" id="u-name" class="obj-input" required placeholder="Ex.: Maria Silva">
+          </div>
+          <div class="field-group">
+            <label class="label" for="u-cpf">CPF (login) *</label>
+            <input type="text" id="u-cpf" class="obj-input mono" inputmode="numeric" maxlength="14" required placeholder="000.000.000-00">
+          </div>
+          <div class="field-group">
+            <label class="label" for="u-email">E-mail (@objetivaatacadista.com.br) *</label>
+            <input type="email" id="u-email" class="obj-input" required placeholder="maria@objetivaatacadista.com.br">
+          </div>
+          <div class="field-group">
+            <label class="label" for="u-password">Senha inicial (mín. 6) *</label>
+            <input type="password" id="u-password" class="obj-input" required placeholder="Senha inicial">
+          </div>
+          <div class="field-group form-span-2">
+            <label class="label" for="u-role">Perfil de Acesso</label>
+            <select id="u-role" class="obj-select">
+              <option value="editor">Editor (consulta, cadastra, edita e gera resumos)</option>
+              <option value="admin">Administrador (também libera usuários e configura IA)</option>
+            </select>
+          </div>
+          <div class="form-span-2" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <span class="form-error" id="user-form-error" role="alert"></span>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-create-user">Cadastrar e Liberar</button>
+          </div>
+        </form>
+
+        <div>
+          <span class="label">Usuários Cadastrados</span>
+          <div class="users-list" id="users-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="sub-meta" style="margin: 0;">Todas as ações de cada usuário ficam gravadas no histórico com o nome dele.</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.ObjApp.closeUsersModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Alterar Própria Senha -->
+  <div class="modal-backdrop" id="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <div class="modal-dialog" style="width: min(460px, 100%);">
+      <div class="modal-header">
+        <div>
+          <span class="label">Segurança da Conta</span>
+          <h2 class="modal-title" id="password-modal-title">Alterar Minha Senha</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closePasswordModal()">Fechar</button>
+      </div>
+      <form id="password-form" novalidate>
+        <div class="modal-body" style="grid-template-columns: 1fr;">
+          <div class="field-group">
+            <label class="label" for="p-current">Senha Atual *</label>
+            <input type="password" id="p-current" class="obj-input" required>
+          </div>
+          <div class="field-group">
+            <label class="label" for="p-new">Nova Senha (mín. 6 caracteres) *</label>
+            <input type="password" id="p-new" class="obj-input" required>
+          </div>
+          <div class="field-group">
+            <label class="label" for="p-confirm">Confirmar Nova Senha *</label>
+            <input type="password" id="p-confirm" class="obj-input" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="form-error" id="password-error" role="alert"></div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.ObjApp.closePasswordModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-save-password">Atualizar Senha</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal da Ficha de Resumo Contratual (Versão 2.0) -->
+  <div class="modal-backdrop" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+    <div class="modal-dialog modal-dialog-xl">
+      <div class="modal-header">
+        <div>
+          <span class="label">Governança Administrativa · Módulo de Inteligência Contratual (v2.1.0)</span>
+          <h2 class="modal-title" id="summary-modal-title">Ficha de Resumo Contratual</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closeSummaryModal()">Fechar</button>
+      </div>
+
+      <div class="summary-toolbar">
+        <div class="summary-meta-chips" id="summary-meta-chips">Carregando informações…</div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-generate-summary" onclick="window.ObjApp.generateAiSummary()">
+            <i data-lucide="sparkles" width="14" height="14"></i>
+            <span id="btn-generate-summary-label">Gerar Resumo com IA</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-summary-edit" onclick="window.ObjApp.toggleSummaryEdit()">
+            <i data-lucide="file-edit" width="14" height="14"></i>
+            <span>Editar / Colar Manual</span>
+          </button>
+          <button type="button" class="btn btn-excel btn-sm" id="btn-print-summary" onclick="window.ObjApp.printSummary()">
+            <i data-lucide="printer" width="14" height="14"></i>
+            <span>Imprimir / Salvar PDF</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-summary" onclick="window.ObjApp.copySummaryText()">
+            <i data-lucide="copy" width="14" height="14"></i>
+            <span>Copiar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-body" id="summary-body"></div>
+
+      <div class="modal-footer">
+        <div class="form-error" id="summary-error" role="alert"></div>
+        <div style="display: flex; gap: 8px;" id="summary-footer-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="window.ObjApp.closeSummaryModal()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configuração de IA (Admin) -->
+  <div class="modal-backdrop" id="ai-config-modal" role="dialog" aria-modal="true" aria-labelledby="ai-config-title">
+    <div class="modal-dialog" style="width: min(680px, 100%);">
+      <div class="modal-header">
+        <div>
+          <span class="label">Configuração Multi-Motor · Somente Administradores</span>
+          <h2 class="modal-title" id="ai-config-title">Motor de IA para Resumo Contratual</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="window.ObjApp.closeAiConfigModal()">Fechar</button>
+      </div>
+      <form id="ai-config-form" novalidate>
+        <div class="users-section-grid">
+          <div class="auth-hint">
+            Na <strong>Hostinger</strong>, o TI pode definir <code>GEMINI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code> ou <code>OPENAI_API_KEY</code> nas variáveis de ambiente do servidor. Para uso local ou configuração rápida, você também pode salvar a chave aqui abaixo (ela nunca volta exposta para o navegador).
+          </div>
+
+          <div class="ai-provider-card">
+            <div class="form-span-2" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>Módulo de Inteligência Contratual (Configuração Versionada)</strong>
+              <span class="badge badge-vigente" id="ai-prompt-version-badge">v2.1.0 Ativa</span>
+            </div>
+            <div class="field-group form-span-2">
+              <label class="label" for="ai-prompt-version-select">Versão Permanente do Padrão de Ficha</label>
+              <select id="ai-prompt-version-select" class="obj-select"></select>
+              <span class="sub-meta" id="ai-prompt-version-changelog" style="margin:2px 0 0;">Carregando histórico de versões…</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="label" for="ai-provider-select">Motor Principal Ativo</label>
+            <select id="ai-provider-select" class="obj-select">
+              <option value="gemini">Google Gemini (Recomendado — lê PDFs longos e escaneados)</option>
+              <option value="claude">Anthropic Claude (Alta precisão documental)</option>
+              <option value="openai">OpenAI (GPT-4.1 / GPT-4o)</option>
+            </select>
+          </div>
+
+          <div class="ai-provider-card">
+            <div class="form-span-2" style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Google Gemini API</strong>
+              <span class="sub-meta" id="ai-status-gemini" style="margin:0;">—</span>
+            </div>
+            <div class="field-group">
+              <label class="label" for="ai-key-gemini">Nova Chave API (deixe em branco para manter)</label>
+              <input type="password" id="ai-key-gemini" class="obj-input" autocomplete="off" placeholder="AIza...">
+            </div>
+            <div class="field-group">
+              <label class="label" for="ai-model-gemini">Modelo</label>
+              <input type="text" id="ai-model-gemini" class="obj-input mono" placeholder="gemini-2.5-flash">
+            </div>
+          </div>
+
+          <div class="ai-provider-card">
+            <div class="form-span-2" style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Anthropic Claude API</strong>
+              <span class="sub-meta" id="ai-status-claude" style="margin:0;">—</span>
+            </div>
+            <div class="field-group">
+              <label class="label" for="ai-key-claude">Nova Chave API (deixe em branco para manter)</label>
+              <input type="password" id="ai-key-claude" class="obj-input" autocomplete="off" placeholder="sk-ant-...">
+            </div>
+            <div class="field-group">
+              <label class="label" for="ai-model-claude">Modelo</label>
+              <input type="text" id="ai-model-claude" class="obj-input mono" placeholder="claude-sonnet-4-20250514">
+            </div>
+          </div>
+
+          <div class="ai-provider-card">
+            <div class="form-span-2" style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>OpenAI API</strong>
+              <span class="sub-meta" id="ai-status-openai" style="margin:0;">—</span>
+            </div>
+            <div class="field-group">
+              <label class="label" for="ai-key-openai">Nova Chave API (deixe em branco para manter)</label>
+              <input type="password" id="ai-key-openai" class="obj-input" autocomplete="off" placeholder="sk-...">
+            </div>
+            <div class="field-group">
+              <label class="label" for="ai-model-openai">Modelo</label>
+              <input type="text" id="ai-model-openai" class="obj-input mono" placeholder="gpt-4.1">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="form-error" id="ai-config-error" role="alert"></div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.ObjApp.closeAiConfigModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-save-ai-config">Salvar Configuração de IA</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+</body>
+</html>
